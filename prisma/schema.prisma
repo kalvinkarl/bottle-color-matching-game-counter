@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Game {
+  id           String         @id @default(cuid())
+  name         String?
+  bottleCount  Int
+  correctCount Int
+  mistakeCount Int
+  elapsedMs    Int
+  status       GameStatus     @default(COMPLETED)
+  startedAt    DateTime
+  completedAt  DateTime
+  createdAt    DateTime       @default(now())
+  bottles      BottleResult[]
+}
+
+model BottleResult {
+  id                 String  @id @default(cuid())
+  gameId             String
+  slotNumber         Int
+  targetColor        String
+  finalDetectedColor String?
+  isCorrect          Boolean
+  mistakeCount       Int     @default(0)
+  game               Game    @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, slotNumber])
+}
+
+model LiveGameState {
+  sessionId  String        @id
+  roundName  String
+  bottleCount Int
+  matches    Int
+  mistakes   Int
+  elapsedMs  Int
+  status     LiveGameStatus
+  updatedAt  DateTime      @updatedAt
+}
+
+enum GameStatus {
+  COMPLETED
+  CANCELLED
+}
+
+enum LiveGameStatus {
+  PLAYING
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
